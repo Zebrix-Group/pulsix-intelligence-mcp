@@ -1,0 +1,941 @@
+{
+  "endpoint": "https://mcp.pulsixai.io/mcp",
+  "core": [
+    "find_workflow",
+    "run_workflow",
+    "resolve_place",
+    "quote",
+    "coverage_check",
+    "source_provenance",
+    "account_status",
+    "send_feedback",
+    "property_snapshot",
+    "property_photo",
+    "property_dossier"
+  ],
+  "tools": [
+    {
+      "name": "find_workflow",
+      "title": "Find workflow",
+      "description": "Which Pulsix Intelligence tool answers this question about a US property, market or site? Call this first when the user asks about insurance (hail on a date of loss, roof age, flood, COPE, schedule of values), commercial real estate (the owner behind an LLC, debt and maturities, sales comps, tax at a purchase price, tax appeals), contractor work (hail and roof leads, permits, licence checks, Davis-Bacon wages), capital markets (CMBS maturities, lenders, bank CRE exposure), site selection (data center, solar and battery, EV charging, industrial) or monitoring (hail alerts on a list of properties). Input: the user's question in their own words. Returns the best-matching workflows with the question each answers, its price, and whether it is available yet. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "run_workflow",
+      "title": "Run workflow",
+      "description": "Run any Pulsix workflow by name. Input: name (from find_workflow) and args, the workflow's own arguments. The workflow's own price applies; this dispatcher is free.",
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "resolve_place",
+      "title": "Resolve place",
+      "description": "Which property is this? Input: place as one of address, property_id, apn with county, or lat with lng. Returns the property when one match is confident (0.9 or more), otherwise candidates to choose from. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "quote",
+      "title": "Quote",
+      "description": "What will this workflow cost? Input: tool name and the args you would send. Returns credits and dollars for a full call without running it. 1 credit is $0.01. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "coverage_check",
+      "title": "Coverage check",
+      "description": "What data is loaded for this state or county? Input: state (two letters) or county (\"Harris County, TX\" or a five-digit FIPS code). Returns properties served and whether building permits are held with their date range, plus the share of records carrying each field where the source publishes it. A county not listed is not covered. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "source_provenance",
+      "title": "Source provenance",
+      "description": "Who publishes this data and under what licence? Input: source_id (from any result's sources) or dataset or search text. Returns publisher, licence status and text, attribution line, update cadence and last load. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "account_status",
+      "title": "Account status",
+      "description": "What plan am I on and what have I been charged? No input. Returns plan, caps, credits used this month and the ten most recent calls. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "send_feedback",
+      "title": "Send feedback",
+      "description": "Want to tell the Pulsix team something, or ask for data that is not here? Use it when the user reports a wrong or missing result, or wants a place, a record type or a source that no tool covers. Input: message (the user's own words, up to 2,000 characters) and kind: \"feedback\" or \"data_request\". Send it only when the user asks you to, and do not include anything they would not want read by a person. Returns a confirmation. Free.",
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "property_snapshot",
+      "title": "Property snapshot",
+      "description": "What is this property? Input: place (address, property_id, apn with county, or lat with lng). Returns type, size, year built, owner of record, last sale, flood zone, radar hail days of 1 inch or more since October 2020, and permits on record. Free, up to 200 calls a day per caller. Hail is a radar estimate, not damage. Missing fields are unavailable, not zero.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "property_photo",
+      "title": "Property photo",
+      "description": "What does this property look like from the air? Input: place, and optionally a year. Returns a link to the aerial photo with the lot outlined (valid one hour), the years available, resolution and the imagery credit. 5 credits; preview lists the years. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "property_dossier",
+      "title": "Property dossier",
+      "description": "What is the full public record for this property? Input: place. Returns sales, assessments, permits, zoning, loans on public record, owner of record, historic status and affordable-housing programs, each with sources. 40 credits; preview returns counts. A part with nothing on record is listed in missing with the reason. Not an appraisal or a zoning determination. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "hail_date_of_loss_check",
+      "title": "Hail date of loss check",
+      "description": "Was there hail here on the claimed date? Input: place, date_from and date_to (YYYY-MM-DD, at most 31 days apart). Returns radar-estimated hail size by day in the window, Storm Prediction Center reports within 5 miles with distance, and how much of the radar record could not be read. A ground report within 2 miles makes hail possible even when radar shows none. 100 credits; preview gives the verdict only. Radar hail is an estimate from October 2020 on, not a damage finding. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "hail_exposure_history",
+      "title": "Hail exposure history",
+      "description": "How much hail has this location had? Input: place. Returns radar hail days of 1, 1.5 and 2 inches or more since October 2020, the largest and its date, Storm Prediction Center reports within 1, 3 and 5 miles since 1955, and a derived annual frequency band. 75 credits; preview gives the day count and band. Radar hail is an estimate, not a damage finding. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "roof_age_estimate",
+      "title": "Roof age estimate",
+      "description": "How old is the roof likely to be? Input: place. Returns a derived roof age band with a confidence figure and the evidence behind it: year built, roofing permits on record, radar hail since the last roof work, and the dates of the building photos. 150 credits; preview gives the band. An estimate from records, not an inspection; aerial roof-condition data is not available in Texas. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "roof_claim_propensity",
+      "title": "Roof claim propensity",
+      "description": "How likely is a roof claim here, relative to other roofs? Input: place. Returns a derived 0 to 100 score and band from the roof age band, radar hail since the last roof work, hot and freezing days a year, and building footprint, with each factor's points. 200 credits; preview gives the band. A labelled model output with documented weights, not a loss prediction or an underwriting decision. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "flood_underwriting_packet",
+      "title": "Flood underwriting packet",
+      "description": "What is the flood picture for underwriting this property? Input: place. Returns FEMA flood zone shares over the lot, floodway share, base flood elevation, map revisions (LOMA, LOMR) nearby, NFIP claims and policies for the area, flood insurance take-up, dams within 5 miles and sea-level rise. 200 credits; preview gives the zone headline. Area insurance figures describe the county, tract or ZIP, never this address. A screen, not a flood determination. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "wildfire_exposure",
+      "title": "Wildfire exposure",
+      "description": "What is the wildfire exposure here? Input: place. Returns the wildfire hazard class, past burn perimeters and their distance, housing density within 1 km, tree canopy, and the nearest fire station with distance. 150 credits; preview gives the hazard class. CAL FIRE inspection records exist for California only. A screen, not a determination. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "convective_storm_profile",
+      "title": "Convective storm profile",
+      "description": "What is the wind and hail storm history around this property? Input: place. Returns federal disaster declarations for the county since 2000 by type, FEMA's annual frequency figures for hail, tornado, strong wind and hurricane, radar hail history at the location, and the area insurance datasets published for the county, tract or ZIP. 150 credits; preview gives the declaration count and hail days. Area figures are not about this address. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "natural_hazard_scorecard",
+      "title": "Natural hazard scorecard",
+      "description": "What natural hazards does FEMA rate for this location? Input: place. Returns the National Risk Index overall rating and expected annual loss rate for the census tract, the seismic design category, radon zone, karst, landslide records and the current drought category. 100 credits; preview gives the overall rating. Ratings describe the tract, not the building. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cope_report",
+      "title": "Cope report",
+      "description": "What are the construction, occupancy, protection and exposure facts for this property? Input: place. Returns Construction (year built, stories, footprint, height, building count, main use), Occupancy (occupants on record, place categories on and near the lot, hazard-occupancy flags), Protection (nearest fire station and distance, public water system) and Exposure (flood zone, radar hail, wildfire hazard, area crime rates). 300 credits; preview gives one line per letter. From public records, not an inspection. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "occupancy_hazard_flags",
+      "title": "Occupancy hazard flags",
+      "description": "Which hazard occupancies are on or next to this lot? Input: place. Returns flags for liquor, cannabis, fuel, food service, child care, care facility and industrial occupancies matched from occupants on record and place categories within a mile, with what matched. 100 credits; preview gives the flag names. Flags are keyword matches on public listings, not licence findings; release-incident data is not included. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "premises_liability_profile",
+      "title": "Premises liability profile",
+      "description": "What do crime and traffic records show around this property? Input: place. Returns the reporting agency's crime rates by category beside state and US rates, the data tier, traffic fatalities nearby, and traffic counts on nearby roads. 150 credits; preview gives the agency and year. Figures describe the agency's whole jurisdiction. No safety score is produced, and incident-level crime is not published in Texas. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "maintenance_and_code_signals",
+      "title": "Maintenance and code signals",
+      "description": "What do code, permit and land records say about upkeep? Input: place. Returns violations and code events on record, permits by year, the most recent permit, and land-cover change detected on the lot. 100 credits; preview gives the counts. Code events are not on record for most Texas properties; a count of zero there is not evidence of none. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "environmental_liability_screen",
+      "title": "Environmental liability screen",
+      "description": "What environmental liabilities are near this property? Input: place. Returns contaminated sites at standard search distances (Superfund, brownfields, tanks and others), orphaned wells, pipelines and air-quality nonattainment status. 150 credits; preview gives the count of flagged findings. A screen from public records, not a Phase I environmental site assessment. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "replacement_cost_inputs",
+      "title": "Replacement cost inputs",
+      "description": "What inputs would a replacement-cost estimate need for this building? Input: place. Returns building area, footprint, floors and use from records, the county's Davis-Bacon wage determinations for building trades, and national construction price indexes with their 12-month change. 150 credits; preview gives area and the headline index. Inputs only: no replacement value is calculated. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "business_interruption_dependencies",
+      "title": "Business interruption dependencies",
+      "description": "What does this property depend on to keep operating? Input: place. Returns the power picture (nearest substation, transmission redundancy, utility), water and sewer providers, and the nearest roads. 150 credits; preview gives the redundancy flag. County outage hours and bridge conditions are not included yet. Transmission redundancy is derived from mapped lines, not from the utility. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "insurance_market_context",
+      "title": "Insurance market context",
+      "description": "What is the property insurance market like around this property? Input: place. Returns the insurance datasets published for its ZIP, tract, county and state: homeowners claims, premiums and nonrenewals by ZIP, flood insurance take-up, commercial price indexes, Texas commercial rate filings and market surveys. 100 credits; preview lists the datasets. Area figures describe the area, never this address. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "claim_context_indicators",
+      "title": "Claim context indicators",
+      "description": "What do public records show around a date of loss? Input: place and date_of_loss (YYYY-MM-DD). Returns the last sale and its date, tax delinquency and tax notices, distress filings, and permits in the two years before and after the date. 200 credits; preview gives the counts. This is neutral context with sources. It is not a fraud finding and must not be presented as one. Distress filings and tax notices are thin in the Texas launch counties. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "lender_finder",
+      "title": "Lender finder",
+      "description": "Who lends on commercial and multifamily property here? Use it to find a lender or see who is most active. Input: in_area (a county, city or state). Returns multifamily lenders ranked by HMDA loan volume in the area, the SBA lenders most active there, and the holders of the largest HUD and FHA insured mortgages. 150 credits; preview names the top multifamily lender. HMDA activity is by census tract and year, not by property; CMBS loans do not name an originating lender here. For loan rates and terms use multifamily_loan_comps. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "bank_cre_stress_screen",
+      "title": "Bank cre stress screen",
+      "description": "Which banks lending here are concentrated in commercial real estate? Input: in_area (a county, city or state) or lender (part of a bank's name). Returns banks with their CRE and construction loan concentration against capital, 36-month CRE growth, the supervisory screens each meets, and the call-report quarter. 150 credits; preview gives the highest concentration found. Ratios are derived by Pulsix's data provider from call reports: meeting a screen is not a regulator finding and says nothing about a bank's soundness. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "multifamily_loan_comps",
+      "title": "Multifamily loan comps",
+      "description": "What terms are multifamily loans getting here? Input: in_area (a county, city or state), optionally year, min_amount and max_amount. Returns recent HMDA multifamily loans with rate, term, combined loan-to-value and amount, their quartiles, and the mix of purchasers and purposes. 150 credits; preview gives the loan count and volume. HMDA places each loan in a census tract, never at a property, and lenders may withhold fields. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "sba_lending_activity",
+      "title": "Sba lending activity",
+      "description": "What SBA lending is happening here, and who is doing it? Input: in_area (a county, city or state) or borrower (part of a business name), optionally program (7a or 504). Returns recent SBA loan approvals with program, amount, industry and lender, and the lenders ranked by approvals. 100 credits; preview gives the number of loans on record. SBA 7(a) loans finance a business, not always its real estate; an approval is not a disbursed balance. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "reit_holdings_lookup",
+      "title": "Reit holdings lookup",
+      "description": "What does this REIT own in this state, and how is it carried? Input: ticker or reit (part of the name), and optionally state (two letters). Returns the real-estate lines from the REIT's latest annual report schedule: property or group, gross carrying amount, accumulated depreciation and encumbrances, largest first, with totals. 100 credits; preview gives the line count and total carrying amount. Schedule III reports book cost, not market value, and many REITs report groups, not single properties. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "hud_fha_maturities",
+      "title": "Hud fha maturities",
+      "description": "Which HUD and FHA insured mortgages mature here in this window? Input: in_area (a county, city or state), optionally date_from and date_to (YYYY-MM-DD; default the next 36 months). Returns the insured multifamily and healthcare mortgages maturing in the window with property, units, balance, rate, holder and servicer, soonest first. 100 credits; preview gives the count and total balance. Balances are amortized estimates from HUD's file, and a maturity date is not a refinancing date. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "storm_lead_generator",
+      "title": "Storm lead generator",
+      "description": "Which properties did this hail storm hit, and who owns them? Input: area as a box \"west,south,east,north\" up to 0.5 degrees on a side, date_from and date_to (YYYY-MM-DD), optionally min_hail_in (default 1), filters (property_types, min_sqft, max_sqft, built_before, built_after, owner_type) and limit (leads wanted, default 25, up to 100). Finds properties inside the radar hail footprint, largest buildings first, ranks them by building size, hail size and roof age band, and returns owner of record and mailing address. 150 credits + 12 credits per lead delivered; preview is the free count. Footprints are map tiles around the hail, not exact edges; radar hail is an estimate, not damage. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "roof_replacement_propensity_leads",
+      "title": "Roof replacement propensity leads",
+      "description": "Which older buildings here are likely due for a new roof? Input: in_area (a county such as \"Harris County, TX\", a city, a ZIP or a state), optionally filters, min_building_age (default 15 years), no_permit_years (default 10) and limit (default 10, up to 50). Returns buildings of that age with no roofing permit on record in that time, ranked by size, hail on file and roof age band, with owner of record and mailing address. 150 credits + 12 credits per lead delivered; preview is the free count. A roof may have been replaced without a permit on record; no roof was inspected. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "hvac_replacement_leads",
+      "title": "Hvac replacement leads",
+      "description": "Which buildings here are likely due for HVAC replacement? Input: in_area (a county, city, ZIP or state), optionally filters, min_building_age (default 15 years), no_permit_years (default 10) and limit (default 10, up to 50). Returns buildings of that age with no mechanical or HVAC permit on record in that time, oldest first, with owner of record and mailing address. 150 credits + 12 credits per lead delivered; preview is the free count. Equipment may have been replaced without a permit on record; cooling load and energy use are not included. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "new_owner_leads",
+      "title": "New owner leads",
+      "description": "Which properties here changed hands recently? Input: in_area (a county, city, ZIP or state), optionally days (default 180, up to 730), property_type (one type), min_sqft and limit (default 25, up to 100). Returns properties whose latest recorded sale is inside the window, newest first, with the new owner of record and mailing address. 100 credits + 10 credits per lead delivered; preview is the free count. Where a state's deed history is not loaded, only each property's latest sale is known and recent months can be empty. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "solar_rooftop_leads",
+      "title": "Solar rooftop leads",
+      "description": "Which large roofs here could take solar? Input: in_area (a county, city, ZIP or state), optionally min_roof_sf (default 20000), filters and limit (default 25, up to 100). Returns large commercial buildings, biggest roof first, with the roof area proxy, whether the owner's mailing address is at the property, and owner of record and mailing address. 150 credits + 12 credits per lead delivered; preview is the free count. Roof area is building area over floors, not a measured roof; roof type, shading and structure are not assessed. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "paving_and_lot_leads",
+      "title": "Paving and lot leads",
+      "description": "Which properties here have big parking lots that may need paving work? Input: in_area (a county, city, ZIP or state), optionally min_spaces (default 50), filters and limit (default 25, up to 100). Returns retail, industrial and office properties with open lot area for at least that many stalls, largest lot first, with building age and owner of record and mailing address. 100 credits + 10 credits per lead delivered; preview is the free count. Stall counts are estimated from lot area not under the building, at 330 sq ft a stall; pavement was not seen or rated. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "construction_pipeline_leads",
+      "title": "Construction pipeline leads",
+      "description": "Which large construction projects were just permitted here? Input: in_area (a county or city), optionally min_valuation in dollars (default 1000000), keyword and limit (default 25, up to 100). Returns properties with a permit at or above that valuation in the last 12 months, with the permit text and the owner of record, for subcontractors and suppliers. 150 credits + 10 credits per lead delivered; preview is the free count. Many publishers do not state a valuation, and those permits cannot match. Planning projects and cleared land are not included yet. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "code_violation_leads",
+      "title": "Code violation leads",
+      "description": "Which buildings here have open code violations a contractor could fix? Input: in_area (a county or city) and optionally trade (roofing, facade, boiler, elevator, structural). Priced at 100 credits + 10 credits per lead; preview is free. Not available yet in the launch markets: code violation records are not loaded for the Texas counties served, so it returns a coverage note and charges nothing.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "energy_retrofit_leads",
+      "title": "Energy retrofit leads",
+      "description": "Which buildings here face energy-compliance gaps or fines? Input: in_area (a county or city). Priced at 150 credits + 12 credits per lead; preview is free. Not available yet in the launch markets: Texas has no building energy benchmarking law and no reports are loaded, so it returns a coverage note and charges nothing.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "national_account_targets",
+      "title": "National account targets",
+      "description": "Who owns the most commercial buildings here? Input: in_area (a county, city or state), optionally property_type (one type), min_sqft (default 50000) and top (owners wanted, default 25). Returns owners of record ranked by building count, with total building area, market value, entity type, the sponsor where related entities were grouped, and each owner's largest property. 200 credits; preview is the free count of matching properties. Grouping of related entities is an inference from names and addresses; individuals and government owners are left out. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "permit_market_share",
+      "title": "Permit market share",
+      "description": "How much permit work is there here for this trade, month by month? Input: in_area (a county or city), keyword (a word in the permit description, for example roof), and optionally date_from and date_to (YYYY-MM-DD, up to 12 months; default the last 12). Returns permits and properties with a permit by month. 150 credits; preview gives the total for the window. Counts only: valuations and contractor names are not published by most jurisdictions here, so no league table is given. A keyword misses permits described in other words. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "contractor_license_check",
+      "title": "Contractor license check",
+      "description": "Is this contractor licensed? Input: name or license_no, and state (two letters, default TX). Returns matching licence records with licence type, status, expiry date, city and the register they come from. 50 credits; preview gives the number of matches. Coverage is partial: in Texas only TDLR trades (air conditioning, electrical, sign, appliance, elevator) are loaded, so roofers and general contractors, which Texas does not license at state level, will not appear. No match is not proof of no licence. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "territory_ranker",
+      "title": "Territory ranker",
+      "description": "Which of these ZIP codes has the most work for my trade? Input: zips (up to 10 five-digit ZIP codes) and trade (roofing, hvac, solar or paving). Returns the ZIPs ranked by addressable commercial properties for the trade, with the total commercial stock, the addressable share and the median market value. 200 credits; preview gives the stock of the first ZIP. Counts come from the tax roll: roofing and hvac count buildings 15 years or older, solar buildings of 20,000 sq ft or more, paving large retail, industrial and office lots. Hail and new owners are not in the ranking yet. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "storm_alerts_subscribe",
+      "title": "Storm alerts subscribe",
+      "description": "Can I be told when hail hits my territory? Input: territory as a box \"west,south,east,north\" up to 2 degrees on a side, and webhook_url (https), optionally min_hail_in (default 1) and min_properties (default 0). Registers an alert: each new radar hail event over the box is posted to the webhook with its date, largest size, footprint and property counts, signed with the secret returned once here. Free on the Pro plan and above. Events exist only where the hail worker covers the territory; email delivery is not available yet.",
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "prebid_site_packet",
+      "title": "Prebid site packet",
+      "description": "What should a contractor know about this site before bidding? Input: place (address, property_id, apn with county, or lat with lng). Returns building footprint, count, height and floors, the aerial photo link with the years available, nearest road, flood zone, zoning district, the county's Davis-Bacon wage determinations, the jurisdiction's permit timeline, climate normals and the drone ceiling and airspace. 200 credits; preview gives the footprint, photo years and building count. A screen from records, not a survey or a site visit; the permit timeline is derived. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "roof_area_quick_estimate",
+      "title": "Roof area quick estimate",
+      "description": "Roughly how much roof is on this property? Input: place. Returns a roof area band from mapped building footprints, the building count, the largest building's footprint, the dates of the photos the outlines came from, and any flag that makes the figure unreliable. 75 credits; preview gives the band and building count. An estimate from footprints with a fixed allowance for pitch and overhang, not a measurement; order a measured report before pricing a job. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "drone_flight_check",
+      "title": "Drone flight check",
+      "description": "Can I fly a drone over this site? Input: place. Returns the LAANC grid ceiling where one applies, the controlled and special-use airspace over the site, the nearest mapped obstruction and the nearest airport. 40 credits; preview gives the ceiling and airspace class. A planning check from FAA map layers: it does not grant authorization and does not show temporary flight restrictions. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "gov_bid_site_check",
+      "title": "Gov bid site check",
+      "description": "Is this site in a HUBZone or other federal contracting zone? Input: place. Returns HUBZone status, Opportunity Zone and state enterprise zone designations, tribal land and military installations at or near the site, and whether Davis-Bacon wage determinations exist for the county. 100 credits; preview gives the HUBZone and Opportunity Zone flags. A screen from published maps; SBA and the contracting officer decide eligibility. Federal lease presence is not included yet. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "prevailing_wage_lookup",
+      "title": "Prevailing wage lookup",
+      "description": "What wages must be paid on a federally funded construction job in this county? Returns Davis-Bacon prevailing wage rates. Input: county (\"Harris County, TX\" or \"county:48201\") and optionally crafts, a list of words to match in the classification (for example roofer, electrician). Returns the Davis-Bacon wage determinations in force with base and fringe rates by craft, each marked as a union rate or a survey rate with its effective date. 75 credits; preview gives the number of determinations. These rates bind federally funded or assisted work only; state prevailing wage schedules are not included for most states. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "owner_portfolio",
+      "title": "Owner portfolio",
+      "description": "What does this owner hold? Input: owner (the owner name as it appears on the tax roll), in_area (a county, city, ZIP or state to look in) and optionally limit (default 25, up to 100). Returns the properties held under that name, largest first, with a roll-up of count, building area and market value by type and city. 50 credits + 2 credits per property returned; preview says whether any are held. Matching is by name on the roll: related entities under other names are not included, and a common name can match unrelated owners. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "similar_properties",
+      "title": "Similar properties",
+      "description": "Which properties nearby are most like this one? Input: place (address, property_id, apn with county, or lat with lng). Returns up to eight properties of the same type and similar size near it, with distance, size, year built, market value and owner of record. 60 credits; preview gives how many were found. Similar by type, size and distance only: not an appraisal and not a list of sales. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "sales_comps",
+      "title": "Sales comps",
+      "description": "What have comparable properties near this one sold for (sales comps)? Input: place, optionally radius_mi (default 1, up to 10), months (default 36) and limit (default 10, up to 50). Returns recorded sales near the property with date, price, price per square foot and distance, and their quartiles. 100 credits + 2 credits per sale over 10; preview gives how many were found. Where a state does not disclose prices or deed history is not loaded (Texas is both), few or no sales are on record and nothing is charged. Not an appraisal. For loan terms instead of sale prices use multifamily_loan_comps. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "seller_propensity_finder",
+      "title": "Seller propensity finder",
+      "description": "Which owners here look likely to sell? Input: in_area (a county, city, ZIP or state), optionally min_held_years (default 10), filters and limit (default 25, up to 100). Returns long-held commercial properties ranked by a derived seller propensity score built from years held, owner type and building age, with the owner of record. 150 credits + 8 credits per property returned; preview is the free count. The score is a transparent point system from public records, not a prediction that anyone will sell; absentee and out-of-state flags are not in it yet. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "assemblage_finder",
+      "title": "Assemblage finder",
+      "description": "Where has one owner assembled adjoining parcels here? Input: in_area (a county, city, ZIP or state), optionally min_acres (default 2), zoning_class (commercial, industrial, residential or mixed use), filters and limit (default 25, up to 100). Returns properties that are part of an assemblage of at least that size under one owner, largest lot first, with the owner of record. 150 credits + 8 credits per property returned; preview is the free count. Assemblages are derived from adjoining parcels with matching owner names; adjacent-owner opportunities are not included yet. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "underbuilt_site_finder",
+      "title": "Underbuilt site finder",
+      "description": "Which sites here are underbuilt for their lot? Input: in_area (a county, city, ZIP or state), optionally max_ratio (building area over lot area, default 0.15), min_lot_sqft (default 20000), filters and limit (default 25, up to 100). Returns properties whose buildings cover little of a large lot, largest lot first, with upland acres, road frontage and owner of record. 150 credits + 8 credits per property returned; preview says the search is valid, since this filter cannot be counted. A low ratio is not zoning capacity: redevelopment_capacity reads the zoning. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "land_change_monitor",
+      "title": "Land change monitor",
+      "description": "Where has land been cleared, built on or demolished here? Input: in_area (a county, city, ZIP or state), optionally change_types (any of cleared, built, demolished, redeveloped), since_year (default five years ago), filters and limit (default 25, up to 100). Returns parcels where satellite land-cover change was detected, largest lot first, with the owner of record: an early sign of development. 150 credits + 8 credits per property returned; preview is the free count. Change is read from satellite imagery and can be wrong; in the Texas launch counties very few parcels carry a reading. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "affordable_expiry_finder",
+      "title": "Affordable expiry finder",
+      "description": "Which affordable housing here has restrictions ending soon? Input: in_area (a county, city or state), optionally by_date (YYYY-MM-DD, default five years from today) and limit (default 25, up to 50). Returns subsidised housing programmes whose restriction or contract ends by that date, soonest first, with units, programme, expiry date and how the date was derived. 150 credits + 8 credits per programme returned; preview says whether any are on record. Many expiry dates are estimated from the allocation year and the programme's term, and an owner may renew. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "permit_activity",
+      "title": "Permit activity",
+      "description": "What permits were issued here recently? Input: in_area (a county or city), optionally keyword (a word in the permit description), date_from and date_to (YYYY-MM-DD; default the last 12 months) and limit (default 25, up to 100). Returns properties with matching permits, each with permit number, description, status and date, and the owner of record. 75 credits + 2 credits per property returned; preview is the free count. Permit text is publisher data; valuations and contractors are rarely published here. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "market_pulse",
+      "title": "Market pulse",
+      "description": "What does this market look like at a glance? Input: in_area (a county or city) and optionally property_type (one of Office, Industrial, Retail, Multifamily, Hospitality, Mixed use). Returns the number of properties with size and market-value quartiles, permits and properties with a permit in the last 12 months, sales recorded in the last 12 months, and properties on a tax delinquency notice. 100 credits; preview gives the property count. Counts come from public rolls: a zero where a source is not loaded is not evidence of none. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cmbs_maturity_wall",
+      "title": "Cmbs maturity wall",
+      "description": "How much CMBS debt matures in this market, and when? Input: market (a city such as \"Houston, TX\", or a state), optionally quarters (default 8, up to 12) and property_type. Returns loans and reported balance maturing in each quarter, the 25 largest loans in the window with balance, maturity, coverage ratio and occupancy, and their quartiles. property_type is one of Office, Retail, Multifamily, Industrial, Warehouse, Hospitality, Mixed use, Self storage, Manufactured housing, Healthcare. 200 credits; preview gives the loans and balance maturing over the whole window. Covers SEC-registered conduit deals only; coverage and occupancy describe the largest loans shown, not every loan. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "distressed_deal_finder",
+      "title": "Distressed deal finder",
+      "description": "Which properties here show signs of financial distress? Input: in_area (a county or city). Priced at 150 credits + 8 credits per property; preview is free. Not available yet in the launch markets: distress filings and loan due dates are not loaded for the Texas counties served and tax notices are thin, so it returns a coverage note and charges nothing.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "energy_compliance_exposure",
+      "title": "Energy compliance exposure",
+      "description": "Does this building face energy benchmarking fines? Input: place or in_area. Priced at 150 credits; preview is free. Available only where a city or state runs a benchmarking programme (New York City, Washington DC, Boston, Denver, Seattle and a few others). Not available yet in the launch markets: Texas has no such law and no reports are loaded, so it returns a coverage note and charges nothing.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "decision_maker_research",
+      "title": "Decision maker research",
+      "description": "Who are the people behind this commercial property's owner, when nothing is on file yet? Use it after owner_unmask reports no research on file. Input: place (address, property_id, apn with county, or lat with lng). Returns the owner of record, the people that deeds, state business registries and company filings connect to it with their roles, the related companies, and the sources. 150 credits, charged once and only when the research names at least one person; preview gives the owner type and whether research is already on file. Research takes about five minutes: the first call starts it and answers with status limited and retry_after_seconds, and calling again with the same inputs collects the result. A result already collected is free to read again for 30 days. Commercial property only: a home, or a property owned by an individual or a government body, is refused. No contact details are returned. Needs a paid plan. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "reveal_contact",
+      "title": "Reveal contact",
+      "description": "What is the email, phone number or LinkedIn profile for this decision maker? Use it for a person decision_maker_research or owner_unmask named. Input: person_id from that result; channel (email, phone or linkedin); purpose, a sentence on why they are being contacted, which is kept on record. Returns the one contact value for that channel, its delivery status and when it was last verified; a phone number also comes with its line type and whether do-not-call status was checked. email 250 credits, phone 400 credits, linkedin 250 credits, charged only when a value is found; preview names the person and reveals nothing. A lookup can take two minutes: while it runs the answer is status limited with retry_after_seconds; call again to collect it. A contact already revealed is free to read again for a year. Commercial property only: a home, or a property owned by an individual or a government body, is refused. Needs a paid plan. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "owner_unmask",
+      "title": "Owner unmask",
+      "description": "Who really owns this property? Use it when the owner of record is an LLC, trust or other entity and you need the people and companies behind it. Input: place (address, property_id, apn with county, or lat with lng). Returns the owner of record and its type, the mailing address, other owner names that share that mailing office, the parent company and the property's manager where a record names one (each marked documented or candidate), and the companies and people public registries and filings connect to the owner, with their roles. It reads research already on file and never starts new research; when only the tax-roll owner is known it says so and does not charge. 75 credits; preview gives the owner type and how many related parties are on file. No contact details are returned. People are named only as they appear in public business records; an individual who owns a home is not unmasked. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "tax_reassessment_shock",
+      "title": "Tax reassessment shock",
+      "description": "What would the property tax be if this property sold at a given price? Input: place and purchase_price in dollars. Returns the current tax and how it is known, each taxing unit with its rate, special districts, the state's reassessment rule, and a derived estimate of the bill if taxable value were reset to the price. 150 credits; preview gives the current tax and total rate. The estimate is price times the total rate: it ignores exemptions, caps, appeals and rate changes, and is not a tax bill. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "tax_appeal_screen",
+      "title": "Tax appeal screen",
+      "description": "Should we appeal this property's tax assessment? Screens whether a property looks over-assessed against similar ones nearby. Input: place. Returns its assessed value per square foot for each roll year on record, the same figure for up to eight similar properties nearby, and a derived ratio of the two. 200 credits; preview gives the ratio. A screen for whether an appeal or protest is worth looking at: similar means same type and size nearby, not a comparable sale, and the ratio is not evidence of value. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "debt_and_refi_risk",
+      "title": "Debt and refi risk",
+      "description": "What debt is on this property, and when is the mortgage or loan due? Input: place. Returns every loan on public record (CMBS, HUD and FHA, SBA, recorded mortgages) with balance, rate and maturity, the estimated balance and loan-to-value with their basis, and for a CMBS loan its coverage ratio, occupancy and months to maturity. 150 credits; preview gives the number of loans and the nearest maturity. No loan on record is not evidence of no debt: most bank and private loans are not public. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "tenant_rollover_and_rent_evidence",
+      "title": "Tenant rollover and rent evidence",
+      "description": "Who occupies this property, and when do leases roll? Input: place. Returns occupants on record with their kind and source, the largest tenants and lease expiry dates from CMBS servicer reports where the property has such a loan, and any published rents and occupancy, each kept under its own kind. 150 credits; preview gives the number of occupants and tenants on file. Rents of different kinds are never averaged together. Occupants from business listings are not a rent roll. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "redevelopment_capacity",
+      "title": "Redevelopment capacity",
+      "description": "How much more could be built on this site? Input: place. Returns the zoning district, its standards, overlays and state overrides where published, the buildable estimate and unused buildable area, and the ratio of building to lot as built. 150 credits; preview gives the district and the as-built ratio. Where zoning is not published for the property (most of Texas, including all of Houston, which has no zoning) it says so and charges nothing. A screen, not a zoning determination. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "site_due_diligence_screen",
+      "title": "Site due diligence screen",
+      "description": "What red flags does a first screen of this site raise? Input: place. Returns five sections (environmental, hazards, incentives, buildability, location), each with a headline, a tone and its findings from public maps and registers. 200 credits; preview gives the three headlines with the worst tone. A desktop screen: not a Phase I environmental assessment, a survey, a title search or a zoning determination. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "incentive_stack",
+      "title": "Incentive stack",
+      "description": "Which tax credits and incentive zones apply to this site? Input: place. Returns Opportunity Zone status for the 2018 and 2027 designations, New Markets Tax Credit and LIHTC qualified tract status, HUBZone, state enterprise zone, energy community, the nearest foreign trade zones, and historic designation as it bears on the federal rehabilitation credit. 100 credits; preview gives the three leading flags. Designation is not eligibility: each programme has its own tests. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "demographics_report",
+      "title": "Demographics report",
+      "description": "Who lives and works around this property? Input: place and optionally radius_mi (default 1, from 0.25 to 10). Returns population, households, income, home value, rent, age and tenure for the ring from the American Community Survey, with the survey year. 150 credits; preview gives population and households. Survey estimates carry sampling error, most of all in small rings; these figures describe an area and must not be used to steer, screen or price for individuals. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "retail_trade_area",
+      "title": "Retail trade area",
+      "description": "What is the retail trade area around this property? Input: place and optionally radius_mi (default 1). Returns businesses within a mile by category with the nearest of each, chain presence, jobs within a quarter mile and a mile, the busiest road nearby with its daily traffic, and population, households and income for the ring. 250 credits; preview gives the business count, jobs and population. Business listings are crowd-sourced and incomplete; traffic counts are annual averages; demographics describe an area, not individuals. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "capex_forecast",
+      "title": "Capex forecast",
+      "description": "What capital spending should be reserved for this building? Input: place and optionally horizon_years (default 10, from 1 to 30). Returns a reserve band for roof, HVAC, paving and envelope from each system's age against a typical life, with what the age rests on (a permit date or the building's age) and the area used. 300 credits; preview gives the total band. A Pulsix model output: transparent rules with documented lives and unit costs, built from records only. No one inspected the building, and the unit costs are planning figures, not quotes. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "building_condition_index",
+      "title": "Building condition index",
+      "description": "What physical condition is this one building likely to be in? Input: place. Returns a derived index from 0 to 100 (higher is better) built from how much of a typical life the roof, HVAC, paving and envelope have left, less points for code violations on record and for hail since the roof was last worked on, with every input shown. Use it for \"what shape is this building in\". For the owner, flood, sales or monitoring use owner_unmask, flood_underwriting_packet, sales_comps or watchlist_create. 250 credits; preview gives the band. A Pulsix Intelligence model output from records: no one inspected the building, and it is not a property condition assessment. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "sov_scrub",
+      "title": "Sov scrub",
+      "description": "Does this insurance schedule of values (SOV) match public records: square footage, year built, stories, occupancy and flood zone for each location? Input: locations, up to 100 rows, each with address and optionally sqft, year_built, stories, occupancy, flood_zone and tiv_usd. Resolves each address and compares the stated values to the record; returns mismatches by row and the rows that did not resolve. 25 credits per location; preview resolves the addresses only. A record value that is not published is skipped, not counted as a mismatch. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "inspection_priority_ranker",
+      "title": "Inspection priority ranker",
+      "description": "Which locations in this book should be reinspected first? Input: locations, up to 100 places (address, property_id, apn with county, or lat with lng). Ranks them by a derived roof claim propensity score built from the roof age band and radar hail since the last roof work, and lists code events and land change beside each. 20 credits per location; preview resolves the places only. A ranking from records to order inspections, not an underwriting decision. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "cat_event_footprint",
+      "title": "Cat event footprint",
+      "description": "Where did radar show hail on this date, and how many properties are inside? Input: date (YYYY-MM-DD), within as a box \"west,south,east,north\" up to 0.5 degrees on a side, and optionally min_size_in (default 1). Returns the hail events found with their largest radar size and footprint, and counts of properties inside by type. 200 credits; preview gives the event count. Footprints are map tiles, not exact hail edges, and radar hail is an estimate, not damage. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "area_loss_statistics",
+      "title": "Area loss statistics",
+      "description": "What is the insurance loss experience for this area? Input: area_type (zip, county or tract), area_id (ZIP code or FIPS) and peril (homeowners or flood). Returns each published measure with its years, the latest value, a five-year trend, and where the area stands against others in the state. 50 credits; preview lists the measures. Served from precomputed statistics, so an area not yet harvested returns nothing and is not charged. Trend and standing are derived by Pulsix. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "portfolio_hazard_accumulation",
+      "title": "Portfolio hazard accumulation",
+      "description": "Where is this book of locations concentrated by hazard? Input: locations, up to 100 rows, each an address and optionally tiv_usd (the insured value you state). Returns the number of locations and the stated value by FEMA flood zone, radar hail band since October 2020, wildfire hazard and county, and the squares of about 1 km that two or more locations share. 15 credits per location; preview resolves the addresses only. Hail is a radar estimate, not damage. Values are the ones you supplied; nothing here is a probable maximum loss, a rate or an underwriting decision. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "lead_enrich",
+      "title": "Lead enrich",
+      "description": "Who is the decision maker for each of these commercial properties, and how do I reach them? Use it for a short lead list. Input: property_ids (1 to 5, from a lead tool or resolve_place); channel (email, phone or linkedin); purpose, a sentence on why they are being contacted, which is kept on record; max_credits, the most this call may spend. Returns one row per property: where it stands, and when a contact is found the person closest to the owner, their role and that one contact. Priced per step, only for what is delivered: new research 150 credits when it names a person, then email 250 credits, phone 400 credits or linkedin 250 credits when a contact is found; research already on file is not charged. Research takes about five minutes, so the first call usually starts it and a second call with the same inputs collects it. preview states the most it can cost and looks nothing up. Commercial property only: a home, or a property owned by an individual or a government body, is refused. Needs a paid plan.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "score_cmbs_distress",
+      "title": "Score cmbs distress",
+      "description": "How likely is the CMBS loan on this property to be reported in distress? Input: place (address, property_id, apn with county, or lat with lng). Returns a probability and band from the registered Pulsix CMBS distress model, the whole-loan balance, loan-to-value, debt service coverage and months to maturity, each input's contribution, the inputs that were not published, the regional support for the estimate, and a score_id that returns the same result later. 150 credits; preview gives the band and balance. A statistical score from servicer filings, not a rating, an appraisal or an underwriting decision; it understates lifetime default. A property with no public CMBS loan is not charged. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "score_cmbs_distress_with_perils",
+      "title": "Score cmbs distress with perils",
+      "description": "How likely is this CMBS loan to be reported in distress, and what hazards sit on the collateral? Input: place. Returns everything score_cmbs_distress does, plus radar hail days and largest hail, the flood zone and FEMA natural hazard ratings for the property. 175 credits; preview gives the band and balance. The hazards are reported beside the score and are not inputs to it. A statistical score, not a rating or an underwriting decision; radar hail is an estimate, not damage. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "get_score",
+      "title": "Get score",
+      "description": "What was the result for this score_id? Input: score_id from an earlier scoring call on this account. Returns the stored response exactly as it was first returned, with its model version and inputs, so a figure cited in a report can be reproduced. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "explain_score",
+      "title": "Explain score",
+      "description": "Why did this loan get this score? Input: score_id from an earlier scoring call. Returns each model input in plain terms with its value, whether it pushed the estimate up or down and by how much in log-odds, and which inputs were unknown and set to the training median. Free. Contributions describe the model, not causes.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "list_models",
+      "title": "List models",
+      "description": "Which Pulsix statistical models exist and which are fitted? No input. Returns each model with its registered versions, training size and status. A model listed as not fitted returns facts only, never a score. Free.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "model_card",
+      "title": "Model card",
+      "description": "How was this model built and how well does it validate? Input: model_id (for example cmbs_distress) and optionally version. Returns the outcome definition, training size, validation with intervals overall and by Census division, the registration gates, band cut points and limitations. Free. Validation describes the training data; it is not a promise of future accuracy.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "watchlist_create",
+      "title": "Watchlist create",
+      "description": "Can I monitor my properties and be alerted when hail hits them? Watches a list of properties, or one owner's properties. For a map area instead of a list use storm_alerts_subscribe. Input: name, triggers (a list such as [{\"type\": \"hail\", \"min_size_in\": 1}]), and either places (up to 100, each an address, property_id, apn with county, or lat with lng) or owner with in_area (the owner name on the tax roll and a county, city or state; up to 100 of that owner's properties are watched). Optionally webhook_url (https), email (a daily digest) and max_credits (refused if the monthly cost is higher). Creates a watchlist and returns its id, the places watched and those that did not resolve, and a signing secret when a webhook is given. Pro plan and above. Costs 2 credits a property a month, taken now for this month and then monthly. Only the hail trigger is active today; the other trigger types are stored and reported as not active. An owner watchlist is fixed when created: later purchases are not added.",
+      "annotations": {
+        "destructiveHint": false,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "watchlist_list",
+      "title": "Watchlist list",
+      "description": "Which watchlists do I have? No input. Returns each watchlist with its id, name, properties watched, triggers and whether each is active, the month paid for, and the number of alerts raised. Free; Pro plan and above.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "watchlist_delete",
+      "title": "Watchlist delete",
+      "description": "How do I stop a watchlist? Input: watchlist_id. Marks the watchlist inactive so it raises no more alerts and is not billed again; alerts already raised stay readable. The current month is not refunded. Free; Pro plan and above.",
+      "annotations": {
+        "destructiveHint": true,
+        "openWorldHint": true,
+        "readOnlyHint": false
+      }
+    },
+    {
+      "name": "alerts_get",
+      "title": "Alerts get",
+      "description": "What alerts have my watchlists raised? Input: optionally since (YYYY-MM-DD) and watchlist_id. Returns alerts newest first, each with its property, trigger, what was seen and when. Free; Pro plan and above. A hail alert is a radar estimate over the property's cell, not damage; run hail_date_of_loss_check or property_snapshot on a property for detail at that tool's price.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "occupier_signals",
+      "title": "Occupier signals",
+      "description": "Which companies here are shrinking or hiring? For tenant representation and occupier prospecting. Input: in_area (a county, city or ZIP) and/or place (one building: address, property_id, apn with county, or lat with lng), optionally employer (part of a company name) and days (layoff look-back, default 365, up to 1095). Returns WARN layoff, closure and relocation notices in the area, largest first, with workers affected and effective dates; H-1B and PERM hiring filings at the building or for the employer, by employer with positions, job titles and latest fiscal year; and, for a building, occupiers there that also filed a layoff notice. Hiring filings need a place or an employer: they cannot be ranked area wide. 150 credits; preview says whether either is on record. WARN notices are not confirmed vacancy; H-1B filings show only visa sponsors. No funding, merger or executive-change data. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "data_center_site_screen",
+      "title": "Data center site screen",
+      "description": "Could a data centre go on this site? Input: place (address, property_id, apn with county, or lat with lng). Returns the nearest substation and transmission line with voltage, whether transmission is redundant, interconnection queue activity, utility and tariffs, state energy costs, gas pipeline distance, fibre and a latency floor, water stress and watershed use, any data centre moratorium in force, housing density and flood zone. 400 credits; preview gives redundancy, moratorium and water stress. A first screen from mapped layers: transmission redundancy is derived from line geometry, and none of this is a utility's statement of available capacity. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "industrial_logistics_screen",
+      "title": "Industrial logistics screen",
+      "description": "How well does this site work for industrial or logistics use? Input: place. Returns the nearest highway ramp, interstate, truck route, rail line and siding, intermodal terminal, port and airport with distances, foreign trade zones in range, jobs within a quarter mile and a mile, the busiest road nearby, and the building's size and lot. 250 credits; preview gives the ramp, rail and port distances. Distances are straight-line, not drive times; loading docks and clear heights are not published. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "solar_bess_site_screen",
+      "title": "Solar bess site screen",
+      "description": "Is this site workable for solar or battery storage? Input: place. Returns the solar resource (GHI and tilt yield), the nearest substation and transmission line, hosting capacity and queue activity, utility tariffs, repowering sites in range, wetlands share, slope, flood zone and zoning district. 250 credits; preview gives the solar resource and the nearest substation and line. A first screen from mapped layers: not an interconnection study, a wetland delineation or a zoning determination. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "ev_charging_site_screen",
+      "title": "Ev charging site screen",
+      "description": "Is this a good site for EV charging? Input: place. Returns daily traffic on the busiest road nearby, jobs within a quarter mile and a mile, the mix of businesses within a mile, public chargers already within a mile, the electric utility and its tariffs, and the nearest substation and highway ramp. 150 credits; preview gives traffic, businesses and existing chargers. Traffic is an annual average, business listings are incomplete, and the charger register can lag; parking counts are not published. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "utility_and_power_report",
+      "title": "Utility and power report",
+      "description": "Which utilities serve this site, and how strong is the power supply? Input: place. Returns the electric utility and its tariffs, state energy costs, the nearest substation, transmission line and power plant, whether transmission is redundant, the grid operator, the gas utility and nearest pipeline, the water system, sewer service and nearest wastewater plant, and fibre broadband. 150 credits; preview gives the electric utility, substation and redundancy. Service territories are mapped outlines and can overlap; confirm service with each utility. After paying, call again with the intent_id from payment_required.",
+      "annotations": {
+        "openWorldHint": true,
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.pulsixai/intelligence",
+  "title": "Pulsix Intelligence",
+  "description": "US property answers for insurance, CRE, contractors, lenders and site selection. Free previews.",
+  "version": "0.1.1",
+  "websiteUrl": "https://pulsixintelligence.ai",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.pulsixai.io/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional. 'Bearer <Pulsix API key>'. Free tools work without it.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
