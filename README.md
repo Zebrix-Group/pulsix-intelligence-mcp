@@ -2,6 +2,8 @@
 
 # Pulsix Intelligence MCP server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-zebrix-group-pulsix-intelligence-mcp-77d5ce69/badge.svg)](https://www.tensorblock.co/mcp/servers/github-zebrix-group-pulsix-intelligence-mcp-77d5ce69)
+
 Research a US property, market or potential site from an AI assistant. Check public records for ownership, sales, assessments and permits, or investigate exposure to hail and flooding. Check the source, date and missing fields in each result. Coverage varies by jurisdiction and is strongest in Texas.
 
 ## Connect
